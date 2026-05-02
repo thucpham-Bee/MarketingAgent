@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Email Marketing Studio</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="background-glow glow-a"></div>
+    <div class="background-glow glow-b"></div>
+    <div class="background-glow glow-c"></div>
+
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-glyph">S</div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button class="nav-item" data-view="campaigns" title="Campaigns">
+            <span class="nav-icon">◌</span>
+            <span class="nav-label">Campaigns</span>
+          </button>
+          <button class="nav-item active" data-view="create" title="Tạo email marketing">
+            <span class="nav-icon">✦</span>
+            <span class="nav-label">Create</span>
+          </button>
+          <button class="nav-item" data-view="emails" title="Danh sách email">
+            <span class="nav-icon">◍</span>
+            <span class="nav-label">Emails</span>
+          </button>
+          <button class="nav-item" data-view="settings" title="Settings">
+            <span class="nav-icon">⚙</span>
+            <span class="nav-label">Settings</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <button class="mini-round" id="save-brand-btn" title="Save brand voice">↗</button>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="workspace-topbar">
+          <div>
+            <p class="eyebrow">Email Marketing AI Workspace</p>
+            <h1 id="view-title">Tạo email marketing</h1>
+          </div>
+          <div class="topbar-actions">
+            <button class="topbar-button" id="theme-toggle">White mode</button>
+            <button class="topbar-button" id="open-brand-sheet">Brand voice</button>
+          </div>
+        </header>
+
+        <section class="view active" data-view-panel="create">
+          <div class="welcome-stage" id="welcome-stage">
+            <div class="hero-spark">
+              <span class="spark spark-large"></span>
+              <span class="spark spark-small"></span>
+            </div>
+            <p class="welcome-kicker">Welcome to your content agent</p>
+            <h2>How can I help your next email campaign?</h2>
+            <p class="welcome-text">
+              Copy email gốc hoặc đưa link news vào đây. Agent sẽ gợi ý giọng văn nên viết lại, gợi ý call to action
+              và chuẩn bị flow approve trước khi gửi đến đúng nhóm khách hàng.
+            </p>
+            <div class="prompt-suggestions">
+              <button class="suggestion-chip" data-prompt="Viết lại email này theo phong cách chuyên gia B2B, ngắn gọn và tinh tế hơn.">
+                Rewrite theo kiểu B2B
+              </button>
+              <button class="suggestion-chip" data-prompt="Tóm gọn bài news này thành email nurture cho khách hàng doanh nghiệp.">
+                Từ news sang nurture email
+              </button>
+              <button class="suggestion-chip" data-prompt="Đề xuất CTA mạnh hơn nhưng vẫn lịch sự và cao cấp.">
+                Gợi ý CTA cao cấp
+              </button>
+            </div>
+          </div>
+
+          <div class="conversation" id="conversation"></div>
+
+          <div class="workflow-panel hidden" id="workflow-panel">
+            <section class="workflow-card">
+              <div class="section-head">
+                <div>
+                  <p class="section-kicker">Agent suggestions</p>
+                  <h3>Giọng văn và CTA</h3>
+                </div>
+                <span class="status-pill" id="mode-badge">Offline template</span>
+              </div>
+
+              <div class="choice-stack">
+                <div>
+                  <p class="choice-label">Tone gợi ý</p>
+                  <div class="choice-grid" id="tone-options"></div>
+                </div>
+                <div>
+                  <p class="choice-label">Call to action</p>
+                  <div class="chip-grid" id="cta-options"></div>
+                </div>
+                <div>
+                  <p class="choice-label">Topic tags</p>
+                  <div class="chip-grid" id="topic-tags"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="workflow-card editor-card">
+              <div class="section-head">
+                <div>
+                  <p class="section-kicker">Draft editor</p>
+                  <h3>Chỉnh content và hình ảnh trước khi approve</h3>
+                </div>
+                <button class="ghost-button" id="refresh-draft-btn">Regenerate</button>
+              </div>
+
+              <div class="editor-grid">
+                <label class="field">
+                  <span>Tên campaign</span>
+                  <input id="campaign-name" placeholder="Campaign name" />
+                </label>
+                <label class="field">
+                  <span>Ảnh minh họa</span>
+                  <input id="image-url" placeholder="https://..." />
+                </label>
+                <label class="field full-span">
+                  <span>Subject</span>
+                  <input id="subject-input" placeholder="Subject line" />
+                </label>
+                <label class="field full-span">
+                  <span>Preview text</span>
+                  <input id="preview-input" placeholder="Preview text" />
+                </label>
+                <label class="field full-span">
+                  <span>Plain text content</span>
+                  <textarea id="plain-text-input" rows="10" placeholder="Editable email content"></textarea>
+                </label>
+              </div>
+
+              <div class="editor-actions">
+                <button class="primary-button" id="approve-btn">Approve strategy</button>
+                <button class="ghost-button" id="save-draft-btn">Lưu nháp</button>
+              </div>
+            </section>
+
+            <section class="workflow-card hidden" id="audience-step">
+              <div class="section-head">
+                <div>
+                  <p class="section-kicker">Audience agent</p>
+                  <h3>Khách hàng nên nhận email này</h3>
+                </div>
+                <label class="toggle-all">
+                  <input type="checkbox" id="select-all-segments" />
+                  <span>Chọn tất cả</span>
+                </label>
+              </div>
+
+              <div class="segment-picks" id="recommended-segments"></div>
+
+              <div class="section-head compact">
+                <div>
+                  <p class="section-kicker">Preview</p>
+                  <h3>Email preview</h3>
+                </div>
+              </div>
+
+              <div class="preview-card" id="html-preview"></div>
+
+              <div class="editor-actions">
+                <button class="primary-button" id="send-email-btn">Gửi email</button>
+              </div>
+            </section>
+          </div>
+
+          <div class="composer-shell">
+            <div class="composer-toolbar">
+              <span class="toolbar-pill">news link</span>
+              <span class="toolbar-pill">rewrite tone</span>
+              <span class="toolbar-pill">cta suggestion</span>
+            </div>
+            <div class="composer-card">
+              <div class="composer-meta">
+                <label class="composer-mini-field">
+                  <span>Campaign brief</span>
+                  <input id="brief-input" placeholder="Ví dụ: viết lại cho nhóm khách hàng B2B công nghệ" />
+                </label>
+                <label class="composer-mini-field">
+                  <span>Link news</span>
+                  <input id="news-links" placeholder="https://example.com/news" />
+                </label>
+              </div>
+              <label class="composer-main-field">
+                <textarea
+                  id="source-text"
+                  rows="5"
+                  placeholder="Paste email marketing gốc hoặc nội dung news vào đây để agent đề xuất hướng viết lại..."
+                ></textarea>
+              </label>
+              <div class="composer-actions">
+                <button class="ghost-button small-button" id="brand-shortcut-btn">Brand voice</button>
+                <button class="primary-button composer-send" id="generate-btn">Gửi cho agent</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" data-view-panel="campaigns">
+          <div class="page-card">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">Campaign list</p>
+                <h2>Campaign đang chạy và bản nháp</h2>
+              </div>
+            </div>
+            <div class="stat-grid" id="campaign-stats"></div>
+            <div class="toolbar-row toolbar-grid campaign-toolbar-grid">
+              <label class="field">
+                <span>Sort campaigns</span>
+                <select id="campaign-sort">
+                  <option value="latest">Mới nhất</option>
+                  <option value="recipients">Nhiều người nhận nhất</option>
+                  <option value="open-rate">Tỷ lệ mở cao nhất</option>
+                </select>
+              </label>
+              <div class="chip-grid compact-chips" id="campaign-status-filters"></div>
+            </div>
+            <div class="campaigns-layout">
+              <div class="campaign-list" id="campaign-list"></div>
+              <aside class="campaign-detail-panel" id="campaign-detail-panel">
+                <div class="section-head">
+                  <div>
+                    <p class="section-kicker">Campaign detail</p>
+                    <h3 id="detail-campaign-name">Chọn một campaign</h3>
+                  </div>
+                </div>
+                <div class="detail-summary" id="detail-summary">
+                  Click vào một campaign để xem người nhận và trạng thái email.
+                </div>
+                <div class="chip-grid compact-chips" id="recipient-status-filters"></div>
+                <div class="chip-grid compact-chips" id="campaign-analytics"></div>
+                <div class="recipient-list" id="recipient-list"></div>
+              </aside>
+            </div>
+            <div class="section-head jobs-head">
+              <div>
+                <p class="section-kicker">Send jobs</p>
+                <h3>Postmark queue</h3>
+              </div>
+            </div>
+            <div class="campaign-list" id="job-list"></div>
+          </div>
+        </section>
+
+        <section class="view" data-view-panel="emails">
+          <div class="page-card">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">Email directory</p>
+                <h2>Contacts, Apollo intake và suppression</h2>
+              </div>
+            </div>
+            <div class="stat-grid" id="directory-stats"></div>
+            <div class="toolbar-row toolbar-grid">
+              <label class="field">
+                <span>Search email/company</span>
+                <input id="contact-search" placeholder="search@email.com or company" />
+              </label>
+              <label class="field">
+                <span>Filter segment</span>
+                <select id="contact-segment-filter"></select>
+              </label>
+            </div>
+            <div class="toolbar-row toolbar-grid">
+              <label class="field">
+                <span>Sort contacts</span>
+                <select id="contact-sort">
+                  <option value="latest">Mới nhất</option>
+                  <option value="company">Theo company</option>
+                  <option value="segment">Theo segment</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Bulk add to segment</span>
+                <select id="bulk-segment-target"></select>
+              </label>
+            </div>
+            <div class="bulk-actions">
+              <button class="ghost-button small-button" id="bulk-add-segment-btn">Add to segment</button>
+              <button class="ghost-button small-button" id="bulk-approve-btn">Approve for sending</button>
+              <button class="ghost-button small-button" id="bulk-suppress-btn">Suppress selected</button>
+            </div>
+            <div class="email-ops-grid">
+              <section class="workflow-card inline-card">
+                <div class="section-head">
+                  <div>
+                    <p class="section-kicker">Apollo intake</p>
+                    <h3>Import contact</h3>
+                  </div>
+                </div>
+                <div class="editor-grid compact-grid">
+                  <label class="field">
+                    <span>Email</span>
+                    <input id="apollo-email" placeholder="lead@company.com" />
+                  </label>
+                  <label class="field">
+                    <span>Họ tên</span>
+                    <input id="apollo-name" placeholder="Nguyen Van A" />
+                  </label>
+                  <label class="field">
+                    <span>Chức danh</span>
+                    <input id="apollo-title" placeholder="Marketing Director" />
+                  </label>
+                  <label class="field">
+                    <span>Công ty</span>
+                    <input id="apollo-company" placeholder="Acme Corp" />
+                  </label>
+                  <label class="field full-span">
+                    <span>Segment đích</span>
+                    <select id="apollo-segment"></select>
+                  </label>
+                </div>
+                <div class="editor-actions">
+                  <button class="primary-button" id="apollo-import-btn">Import từ Apollo</button>
+                </div>
+              </section>
+
+              <section class="workflow-card inline-card">
+                <div class="section-head">
+                  <div>
+                    <p class="section-kicker">Compliance</p>
+                    <h3>Suppress email</h3>
+                  </div>
+                </div>
+                <div class="editor-grid compact-grid">
+                  <label class="field full-span">
+                    <span>Email cần chặn</span>
+                    <input id="suppress-email" placeholder="user@company.com" />
+                  </label>
+                  <label class="field full-span">
+                    <span>Lý do</span>
+                    <input id="suppress-reason" placeholder="unsubscribe, bounce, manual review..." />
+                  </label>
+                </div>
+                <div class="editor-actions">
+                  <button class="ghost-button" id="suppress-btn">Thêm suppression</button>
+                </div>
+              </section>
+            </div>
+            <div class="contacts-layout">
+              <div class="directory-panel">
+                <div class="directory-grid" id="email-directory"></div>
+              </div>
+              <aside class="campaign-detail-panel contact-detail-panel" id="contact-detail-panel">
+                <div class="section-head">
+                  <div>
+                    <p class="section-kicker">Contact detail</p>
+                    <h3 id="detail-contact-name">Chọn một contact</h3>
+                  </div>
+                </div>
+                <div class="detail-summary" id="detail-contact-summary">
+                  Click vào một email để xem hồ sơ contact và lịch sử campaign.
+                </div>
+                <div class="recipient-list" id="contact-campaign-history"></div>
+              </aside>
+            </div>
+            <div class="section-head jobs-head">
+              <div>
+                <p class="section-kicker">Suppression list</p>
+                <h3>Do not contact</h3>
+              </div>
+            </div>
+            <div class="campaign-list" id="suppression-list"></div>
+          </div>
+        </section>
+
+        <section class="view" data-view-panel="settings">
+          <div class="page-card">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">Business settings</p>
+                <h2>Postmark và production deployment</h2>
+              </div>
+            </div>
+
+            <div class="stat-grid" id="settings-stats"></div>
+
+            <div class="email-ops-grid settings-grid">
+              <section class="workflow-card inline-card">
+                <div class="section-head">
+                  <div>
+                    <p class="section-kicker">Postmark config</p>
+                    <h3>Kết nối gửi email thật</h3>
+                  </div>
+                </div>
+                <div class="editor-grid compact-grid">
+                  <label class="field full-span">
+                    <span>Server token</span>
+                    <input id="settings-postmark-token" placeholder="POSTMARK_SERVER_TOKEN" />
+                  </label>
+                  <label class="field">
+                    <span>From email</span>
+                    <input id="settings-postmark-from" placeholder="marketing@yourdomain.com" />
+                  </label>
+                  <label class="field">
+                    <span>Reply-to</span>
+                    <input id="settings-postmark-reply" placeholder="reply@yourdomain.com" />
+                  </label>
+                  <label class="field">
+                    <span>Broadcast stream</span>
+                    <input id="settings-postmark-broadcast" placeholder="broadcast-outbound" />
+                  </label>
+                  <label class="field">
+                    <span>Transactional stream</span>
+                    <input id="settings-postmark-transactional" placeholder="outbound" />
+                  </label>
+                  <label class="field full-span">
+                    <span>Webhook secret</span>
+                    <input id="settings-postmark-webhook" placeholder="shared secret for webhook header" />
+                  </label>
+                </div>
+                <div class="editor-actions">
+                  <button class="primary-button" id="save-postmark-settings-btn">Lưu Postmark config</button>
+                </div>
+                <p class="list-note">
+                  Dành cho tool nội bộ. Với production trên Vercel, vẫn nên đặt các giá trị này trong Environment Variables để ổn định hơn.
+                </p>
+              </section>
+
+              <section class="workflow-card inline-card">
+                <div class="section-head">
+                  <div>
+                    <p class="section-kicker">Vercel deployment</p>
+                    <h3>Checklist production</h3>
+                  </div>
+                </div>
+                <div class="recipient-list" id="deployment-checklist">
+                  <article class="recipient-item">
+                    <div>
+                      <h4>1. Import project lên Vercel</h4>
+                      <p class="list-note">Connect Git repo hoặc dùng `vercel` CLI để deploy project này.</p>
+                    </div>
+                  </article>
+                  <article class="recipient-item">
+                    <div>
+                      <h4>2. Thêm Environment Variables</h4>
+                      <p class="list-note">Thêm `OPENAI_API_KEY`, `POSTMARK_SERVER_TOKEN`, `POSTMARK_FROM_EMAIL`, `POSTMARK_WEBHOOK_SECRET`.</p>
+                    </div>
+                  </article>
+                  <article class="recipient-item">
+                    <div>
+                      <h4>3. Cấu hình webhook URL</h4>
+                      <p class="list-note">Trỏ Postmark webhook về `https://your-domain.com/api/postmark/webhook`.</p>
+                    </div>
+                  </article>
+                  <article class="recipient-item">
+                    <div>
+                      <h4>4. Đổi sang persistent database</h4>
+                      <p class="list-note">Hiện tại state đang lưu file local; production thật nên chuyển sang Postgres, Firestore hoặc tương đương.</p>
+                    </div>
+                  </article>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <aside class="brand-sheet hidden" id="brand-sheet">
+      <div class="brand-sheet-card">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Brand voice</p>
+            <h3>Phong cách công ty</h3>
+          </div>
+          <button class="ghost-button small-button" id="close-brand-sheet">Đóng</button>
+        </div>
+        <label class="field full-span">
+          <span>Brand profile</span>
+          <textarea id="brand-profile" rows="8" placeholder="Mô tả giọng điệu công ty"></textarea>
+        </label>
+      </div>
+    </aside>
+
+    <template id="segment-pick-template">
+      <label class="segment-pick">
+        <input type="checkbox" class="segment-checkbox" />
+        <div class="segment-copy">
+          <div class="segment-row">
+            <h4></h4>
+            <span class="score-pill"></span>
+          </div>
+          <p class="segment-note"></p>
+          <p class="segment-meta"></p>
+        </div>
+      </label>
+    </template>
+
+    <template id="campaign-item-template">
+      <article class="list-card">
+        <div>
+          <h3></h3>
+          <p class="list-note"></p>
+          <p class="list-meta"></p>
+        </div>
+        <button class="ghost-button send-button">Queue send</button>
+      </article>
+    </template>
+
+    <template id="directory-item-template">
+      <article class="list-card">
+        <label class="row-check">
+          <input type="checkbox" class="contact-checkbox" />
+        </label>
+        <div>
+          <h3></h3>
+          <p class="list-note"></p>
+          <p class="list-meta"></p>
+        </div>
+        <span class="status-pill"></span>
+      </article>
+    </template>
+
+    <template id="recipient-item-template">
+      <article class="recipient-item">
+        <div>
+          <h4></h4>
+          <p class="list-note"></p>
+          <p class="list-meta"></p>
+        </div>
+        <span class="status-pill"></span>
+      </article>
+    </template>
+
+    <template id="stat-card-template">
+      <article class="stat-card">
+        <p class="stat-label"></p>
+        <p class="stat-value"></p>
+      </article>
+    </template>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

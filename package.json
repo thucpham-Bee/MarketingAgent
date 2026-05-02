@@ -1,0 +1,9 @@
+{
+  "name": "email-marketing-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MVP for rewriting marketing emails, managing audience segments, and preparing campaigns.",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
